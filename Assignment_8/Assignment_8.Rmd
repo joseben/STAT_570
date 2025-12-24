@@ -1,0 +1,216 @@
+---
+title: "Assignment 8"
+author: "Jose Ben"
+date: "2025-11-05"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE, cache=TRUE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(boot)
+library(tidyr)
+```
+
+## Question 4 (Chapter 7)
+
+In the Lock5Data package, the dataset `StorySpoilers` is data from an experiment where the researchers are testing if a “spoiler” at the beginning of a short story negatively affects the enjoyment of the story. A set of $n=12$ stories were selected and a spoiler introduction was created. Each version of each story was read by at least $30$ people and rated. Reported are the average ratings for the spoiler and non-spoiler versions of each story. The following code creates the “long” version of the data.
+
+
+**Solutions:**
+
+
+__a) Based on the description, a 1-sided test is appropriate. Explain why.__
+
+Here we are testing the hypothesis if the spoiler version has lower mean rating than the original, so its a one sided teest. 
+
+$H_0: \mu_S = \mu_O$
+
+$H_A: \mu_S-\mu_O < 0$
+
+__b) Graph the ratings for the original stories and the modified spoiler version. Comment on if you detect any difference in ratings between the two__
+
+```{r, warning=FALSE, cache=TRUE}
+data(StorySpoilers, package='Lock5Data')
+StorySpoilers.Long <- StorySpoilers %>%
+  gather('Type', 'Rating', Spoiler, Original) %>%
+  mutate( Story = factor(Story),      # make Story and Type into
+          Type  = factor(Type) ) %>%  # categorical variables
+  arrange(Story)
+
+
+ggplot(StorySpoilers.Long, aes(x=Type, y=Rating, group=Story)) +
+  geom_point(aes(color=Type), size=2) +
+  geom_line(alpha=0.6) +
+  labs(y="Rating", x="Version")
+```
+The plot shows that for most stories the spoiler rating is higher (lines connected upward from original to spoiler). Which means our $H_0$ is likely to be wrong 
+
+__c) Graph the difference in ratings for each story. Comment on if the distribution of the differences seems to suggest that a spoiler lowers the rating__
+
+
+```{r, warning=FALSE, cache=TRUE}
+StorySpoilers <- StorySpoilers %>% mutate(Diff = Spoiler - Original)
+
+ggplot(StorySpoilers, aes(x=factor(Story), y=Diff)) +
+  geom_hline(yintercept=0, linetype="dashed") +
+  geom_point(size=3) +
+  geom_segment(aes(x=Story, xend=Story, y=0, yend=Diff)) +
+  labs(     x="Story", y="Difference= Spoiler - Original") 
+  
+```
+
+We see that almost all of the stories have a positive difference, except for one stroy, which suggest that spoilers increase ratings slightly, not reduce them.
+
+
+__d) Do a paired one-sided t-test using the asymptotic method. Also calculate a $95\%$ confidence interval.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+t.test(StorySpoilers$Spoiler, StorySpoilers$Original,
+       paired = TRUE, alternative = "less")
+
+
+t.test(StorySpoilers$Spoiler, StorySpoilers$Original, paired=TRUE)
+  
+```
+The p-value is about $0.9998$ That means we do not reject the $H_0$ in favor of the hypothesis that spoilers lower ratings. The 95% CI for Spoiler - Original is entirely positive from about 0.27 to 0.71. This indicates the spoiler version’s mean rating is higher than the original. So that  means it fails to support the claim that spoilers lower ratings and points its oppsotie,. 
+
+
+__e) Do a paired one-sided t-test using the permutation method. Also calculate a $95\%$ confidence interval using the bootstrap.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+set.seed(10)
+diffs <- StorySpoilers$Spoiler - StorySpoilers$Original
+obs_mean <- mean(diffs)
+trials <- 10000
+null_means <- replicate(trials, {
+  signs <- sample(c(-1,1), length(diffs), replace = TRUE)
+  mean(diffs * signs)
+})
+
+p_perm_less <- mean(null_means <= obs_mean)
+p_perm_less;
+
+p_perm_greater <- mean(null_means >= obs_mean)
+p_perm_greater
+
+boot_means <- replicate(trials, mean(sample(diffs, replace=TRUE)))
+ci_boot <- quantile(boot_means, c(0.025, 0.975))
+ci_boot
+```
+For $H_A: mean(diff)< 0$ the p value is very close to 1 which means there is close to no evidence thath the spoilers lower the rating
+
+For $H_A: mean(diff)> 0$ the p value is very close to 0 which means there is strong evidence that the spoilers increase rating.
+
+__f) Based on your results in parts (d) and (e), what do you conclude?__
+
+The paired t-test two-sided 95% CI for Spoiler - Original is (0.27, 0.71) whcih is positive, so a two-sided test rejects the null of zero difference and suggests spoiler > original.
+
+The one-sided paired t-test with alternative spoiler < original returns a very large p-value (0.9998), so we do not reject the null in favor of spoilers lowering ratings.
+
+
+The permutation test and bootstrap CI tells the same story.
+
+
+## Question 1 (Chapter 8)
+
+__a) Using the probability function for the F-distribution in R, find the following probabilities:__
+
+    
+**Solutions:**
+__i. $P\left(F_{5,5}<\frac{1}{2}\right)$__
+
+```{r, warning=FALSE, cache=TRUE}
+pf(1/2, df1=5, df2=5)
+  
+```
+__ii. $P\left(F_{5,5}>\frac{2}{1}\right)$__
+
+```{r, warning=FALSE, cache=TRUE}
+1 - pf(2, df1=5, df2=5)  
+```
+__iii. $P\left(F_{4,10}>\frac{6}{1}\right)$__
+
+
+```{r, warning=FALSE, cache=TRUE}
+1 - pf(6, df1=4, df2=10)  
+```
+
+__iv.  $P\left(F_{10,4}<\frac{1}{6}\right)$__
+```{r, warning=FALSE, cache=TRUE}
+pf(1/6, df1=10, df2=4)  
+```
+
+
+    
+__b) From what you calculated in part (a), comment on the reciprocal symmetry of the F-distribution.__
+
+
+For (iii) and (iv) \& (i) and (ii), we see that they are exactly equal, confirming the reciprocal symmetry.
+
+
+
+## Question 2 (Chapter 8)
+
+In this exercise we will examine the variability of samples from various distributions and how easily departures from normality are detected using qqplots and the Shapiro-Wilks test. Under no circumstances should you turn in page after page of output or graphs. Produce a table that summarizes how often the test rejects the null hypotheses and include at most one figure of QQ-plots. To receive credit, you must comment on the table and graph and describe what you observe and why you observed what you did.
+    
+**Solutions:**
+
+ a) The following code will create a random sample from a normal distribution and draw the qqplot. Also notice the results of the Shapiro-Wilks test. Investigate the behavior of repeated samples (ie run this code at least 10 times). Repeat with increased sample sizes (do this for n=5,25,100,400). Describe your results. 
+ 
+```{r, eval=FALSE}
+par(mfrow=c(1,2)) # 1 row of 2 graphs, side-by-side
+n <- 400                       # sample size is 5
+x <- rnorm(n, mean=25, sd=5) # draw random sample from a normal distribution
+hist(x)                      # histogram
+qqnorm(x)                    # qqplot for normality
+qqline(x)                    # add a line to the above plot
+shapiro.test(x)              # do the test for normality
+```
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_8/Q2_(c).jpeg")
+```
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_8/Q2_(a).jpeg")
+```
+Smaller sample sizes (like n=5) sometimes produce irregular QQ plots and even false rejections due to random variation.
+
+As n increases, the QQ plots look more linear, confirming normality visually, and the Shapiro p-values remain high, supporting $H_0$.
+
+
+
+__b) Repeat problem (a) but consider samples drawn from a distribution that is not normal, in this case, the gamma distribution with parameters `shape=3`, and `rate=2`. __
+```{r, eval=FALSE}
+par(mfrow=c(1,2)) # 1 row of 2 graphs, side-by-side
+n <- 400                          # sample size is 5
+x <- rgamma(n, shape=3, rate=2) # draw random sample from a gamma distribution
+hist(x)                         # histogram
+qqnorm(x)                       # qqplot for normality
+qqline(x)                       # add a line to the above plot
+shapiro.test(x)                 # do the test for normality
+```
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_8/Q2_(b).jpeg")
+```
+Teh distribution is positively skewed, not symmetric like the normal.
+
+For small n, random samples looks roughly normal, and the Shapiro test sometimes fail to detect non-normality.
+
+For large n (from n=25 +), both the QQ plot and test clearly show deviations, points deviate slowly from the line, and Shapiro p-values < 0.05, rejecting $H_0$.
+
+
+
+

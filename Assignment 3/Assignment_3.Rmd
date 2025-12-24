@@ -1,0 +1,196 @@
+---
+title: "Assignment 3"
+author: "Jose Ben"
+date: "2025-09-19"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE, cache=TRUE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(boot)
+```
+
+## Question 1
+
+  Load the dataset `BodyTemp50` from the Lock5Data package. This is a dataset of  50 healthy adults. One of the columns of this dataset is the Pulse of the       50 data points, which is the number of heartbeats per minute.
+
+**Solutions:**
+
+__a) Create a histogram of the observed pulse values. Comment on the graph and aspects of the graph that might be of scientific interest.__
+
+```{r, warning=FALSE, cache=TRUE}
+data( BodyTemp50, package='Lock5Data' )
+
+# show a histogram
+ggplot(BodyTemp50, aes(x=Pulse, y=..density..)) +
+  geom_histogram(color='white', binwidth=2) +
+  ggtitle('Sample Data')
+
+```
+
+  It is seen in the graph that there are few outliners and the rest of the graph follows almost a bell shape, but not perfect. Could be because I am using     binwidth=2
+
+__b)Calculate the sample mean $\bar{x}$ and sample standard deviation $s$ of the pulses.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+mean_pulse <- BodyTemp50 %>% summarise( mean(Pulse) )
+SD_pulse <- BodyTemp50 %>% summarise( sd(Pulse) )
+mean_pulse
+SD_pulse
+
+```
+
+__c)  Create a dataset of 10000 bootstrap replicates of $\bar{x}^{*}$.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+mean.function <- function(x, index) {
+  d <- x[index]    
+  return(mean(d))  }
+
+BootDist <- boot(data = BodyTemp50$Pulse, statistic = mean.function, R=10000)
+
+head(BootDist$t)
+
+boot_mean <- mean(BootDist$t)
+boot_sd <- sd(BootDist$t)
+
+boot_mean
+boot_sd
+```
+The mean of the boot distrivution is 74.41 and standard deviation is 0.906. The means are close enough but the SD has now changed extremely 
+
+__d)  Create a histogram of the bootstrap replicates. Calculate the mean and standard deviation of this distribution. Notice that the standard deviation of the distribution is often called the Standard Error of $\bar{x}$ and we'll denote it as $\hat{\sigma}_{\bar{x}}$.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+BootDist.graph <- data.frame(xbar=BootDist$t)
+ggplot(BootDist.graph, aes(x=xbar)) +
+  geom_histogram(color='white') + 
+  ggtitle('Estimated Sampling distribution of xbar' )
+```
+
+
+We now have a better bell shaped graph. So our bootstrapping has been successful. I am not able to select binwidth, adding it will make it into a single giant box, tired different values but either a single giant box or 2 giant boxes. 
+
+
+ __e)  Using the bootstrap replicates, create a 95% confidence interval for $\mu$, the average adult heart rate.__
+
+```{r, warning=FALSE, cache=TRUE}
+Confi <- quantile( BootDist$t, probs=c(.025, .975) ) 
+Confi
+```
+The whole data spans between 70 and 77. So the chance of the real $\mu$ of the average adult heart rate will be lying between the first 2.5% to 97.5%. which is between 72.64 and 76.12. 
+
+__f)  Calculate the interval $$\left(\bar{x}-2\cdot\hat{\sigma}_{\bar{x}}\,,\,\;\;\bar{x}+2\cdot\hat{\sigma}_{\bar{x}}\right)$$ and comment on its similarity to the interval you calculated in part (e).__
+
+```{r, warning=FALSE, cache=TRUE}
+Confi_plus2 <- c(boot_mean - 2*boot_sd, boot_mean + 2*boot_sd)
+Confi_plus2
+```
+This approximate normal Confidence Interval is very close to the bootstrap percentile Confidence Interval we got in (e), which means 95% confidence is same as $$\left(\bar{x}-2\cdot\hat{\sigma}_{\bar{x}}\,,\,\;\;\bar{x}+2\cdot\hat{\sigma}_{\bar{x}}\right)$$
+
+
+## Question 3
+
+   Return to the `BodyTemp50` data within the `Lock5Data` package, as in Exercise 1.
+```{r, eval=FALSE}
+new.function <- function(x, index) {
+  d <- x[index]
+  return(mean(d))  }  ## Hint: sd() calculates the standard deviation
+```
+
+**Solutions:**
+
+  __a) The code above was given in the chapter for calculate the mean of a vector.Modify the code below such that we can prepare a bootstrap confidence        interval of the **standard deviation**, $\sigma$.__
+        
+```{r, warning=FALSE, cache=TRUE}
+sd.function <- function(x, index) {
+  d <- x[index]
+  return(sd(d))  } 
+
+```
+
+ __b)  Create a dataset of 10000 bootstrap replicates of $\sigma^*$.__
+
+```{r, warning=FALSE, cache=TRUE}
+BootDist_3 <- boot(data = BodyTemp50$Pulse, statistic = sd.function, R=10000)
+
+head(BootDist_3$t)
+```
+We bootstraped the standard deviations
+
+__c)  Using the bootstrap replicates, create a 95% confidence interval for $\sigma$, the standard deviation of adult heart rate.__
+```{r, warning=FALSE, cache=TRUE}
+
+Confidence <- quantile( BootDist_3$t, probs=c(.025, .975) ) 
+Confidence
+
+```
+We can say with 95% confidence that the real $\mu$ will lie somewhere between 5.048 and 7.642
+
+## Question 3 - Chapter 4
+
+1. Suppose that the amount of fluid in a small can of soda can be well approximated by a Normal distribution. Let $X$ be the amount of soda (in milliliters) in a single can and $X\sim N\left(\mu=222,\;\sigma^2=5^2=25\right)$.
+   .
+
+**Solutions:**
+
+
+ __a) $P\left(X>230\right)=$ __
+ 
+ 
+ $$Z= \frac{230-222}{5} = \frac{8}{5}=1.6$$
+```{r, warning=FALSE, cache=TRUE}
+
+pnorm(230, mean = 222, sd = 5)
+
+```
+ 
+ __b) Suppose we take a random sample of 6 cans such that the six cans are independent. What is the expected value of the mean of those six cans? In other words, what is $E\left(\bar{X}\right)$? __
+     
+ 
+ The sample mean expectation will be the same as population mean: $\mu=222$
+ 
+  __c) What is $Var\left(\bar{X}\right)$? (Recall we denote this as $\sigma_{\bar{X}}^{2}$) __
+  
+  $Var\left(\bar{X}\right) = \frac{\sigma^{2}}{n}$
+  
+  $= \frac{25}{6} = 4.1667$
+  
+
+ __d) What is the standard deviation of $\bar{X}$? (Recall we denote this as $\sigma_{\bar{X}}$) __
+ 
+ It will be the square root of $\sigma_{\bar{X}}^{2}$ = $\sqrt{\sigma_{\bar{X}}^{2}}$ = 2.0413
+ 
+ 
+ __e) What is the probability that the sample mean will be greater than 230 ml? That is, find $P\left(\bar{X}>230\right)$ __
+
+
+ $P\left(\bar{X}>230\right)=$ $$Z= \frac{230-222}{\sigma_{\bar{X}}} = \frac{8}{2.0413}=3.919071$$
+
+```{r, warning=FALSE, }
+
+p <- 1-pnorm(230, mean = 222, sd = 5/sqrt(6))
+p
+```
+
+Which means its close to zero of not happening.
+
+
+
+
+
+

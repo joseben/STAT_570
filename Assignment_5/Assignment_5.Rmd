@@ -1,0 +1,165 @@
+---
+title: "Assignment 5"
+author: "Jose Ben"
+date: "2025-10-15"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE, cache=TRUE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(boot)
+library(pander)
+```
+
+## Question 4  (Chapter 5)
+
+  In the R package `Lock5Data`, the dataset `FloridaLakes` contains information about the mercury content of fish in 53 Florida lakes. For this question, we'll be concerned with the average ppm of mercury in fish from those lakes which is encoded in the column `AvgMercury`.
+
+**Solutions:**
+
+  __a)Using the bootstrapping method, calculate a 95% confidence interval for $\mu$, the average ppm of mercury in fish in all Florida lakes.__
+```{r, warning=FALSE, cache=TRUE}
+data( FloridaLakes, package='Lock5Data' )
+
+
+mean.function <- function(x, index) {
+  d <- x[index]    
+  return(mean(d))  }
+
+BootDist <- boot(data = FloridaLakes$AvgMercury, statistic = mean.function, R=10000)
+
+#head(BootDist$t)
+
+boot_ci <- quantile(BootDist$t, c(0.025, 0.975))
+boot_ci
+```
+
+We are 95% confident that the true population mean mercury level (ppm) in fish across all Florida lakes lies between 0.4366038 and 0.6179245 based on bootstraping.
+
+__b) Using the asymptotic approximations discussed in this chapter, calculate  a 95% confidence interval for $\mu$, the average ppm of mercury in fish         in all Florida lakes.  __
+
+
+```{r, warning=FALSE, cache=TRUE}
+data<-FloridaLakes$AvgMercury
+
+n <- length(data)
+xbar <- mean(data)
+s <- sd(data)
+
+
+SE <- s / sqrt(n)
+
+z <- qnorm(0.975)
+#z
+
+
+asymptotic <- c(xbar - z * SE, xbar + z * SE)
+asymptotic
+```
+
+Using the asymptotic approximations, we are 95% confident that the true population mean mercury level in Florida lakes lies between 0.4353556 and 0.6189840 ppm.
+
+
+__c) Comment on the similarity of these two intervals.__
+
+
+Both confidence intervals are quite similar, indicating that the sampling distribution of the mean mercury level is roughly symmetric and approximately normal.
+
+
+## Question 1  (Chapter 6)
+
+ One way the amount of sewage and industrial pollutants dumped into a body of water affects the health of the water is by reducing the amount of dissolved oxygen available for aquatic life. Over a 2-month period, 8 samples were taken from a river at a location 1 mile downstream from a sewage treatment plant. The amount of dissolved oxygen in the samples was determined and is reported in the following table. 
+    
+
+    
+  Current research suggests that the mean dissolved oxygen level must be at least 5.0 parts per million (ppm) for fish to survive. Do the calculations in parts (b) and (e) by hand.
+
+**Solutions:**
+
+__a) Use R to calculate the sample mean and standard deviation.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+oxygen <- c(5.1, 4.9, 5.6, 4.2, 4.8, 4.5, 5.3, 5.2)
+mean_o <- mean(oxygen)
+sd_o <- sd(oxygen)
+mean_o
+sd_o 
+
+```
+
+__b) Using the asymptotic results and the quantities you calculated, by hand calculation create a $95\%$ two-sided confidence interval for the mean dissolved oxygen level during the 2-month period. What assumption is being made for this calculation to be valid?__
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_5/Q1_(b).jpeg")
+```
+
+The Assumption is that the sample comes from a approximately normal population.
+
+__c) Calculate a 95% two-sided confidence interval using the bootstrap method. Examine the bootstrap distribution of the sample means, does it appear normal? If so, what does that imply about the assumption you made in the calculation in the previous part?__ 
+
+
+```{r, warning=FALSE, cache=TRUE}
+BootDist_o <- boot(data = oxygen, statistic = mean.function, R=10000)
+
+
+BootDist.graph <- data.frame(xbar=BootDist_o$t)
+ggplot(BootDist.graph, aes(x=xbar)) +
+  geom_histogram(color='white') + 
+  ggtitle('Bootstrap Distribution of Sample Means' )
+
+quant<-quantile(BootDist_o$t, c(0.025, 0.975))
+quant
+```
+
+This is almost normal like distribution. It kind of the supports the assumption we made that the sample comes from a approximately normal population, so that means the t-based interval is valid. The calculated quantiles are also very close or same.
+
+__d) Using the confidence interval calculated in part (b), do the data support the hypothesis that the mean dissolved oxygen level is equal to 5 ppm?__
+
+Tests:
+
+$H_0$ : $\mu$ = 5
+
+
+$H_A$ : $\mu$ $\not=$ 5
+
+Since the 95% CI is between (4.66, 5.23) and 5lies in it, we cant find that $H_0$ is true and do not reject that hypothesis. So the data givenn does not provide sufficient evidence that the true population mean dissolved oxygen differs from 5 ppm.
+
+
+__e) Using the quantities you calculated in part (a), by hand perform a 1-sided hypothesis test that the mean oxygen level is less that 5 ppm with a significance level of $\alpha=0.05$.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+pt(-0.316,7)
+
+```
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_5/Q1_(e).jpeg")
+```
+
+
+We see that 0.380>0.005, hence the hypothesis $H_0$ holds, which means there is no evidence that the true mean oxygen level is less than 5 ppm with a significance level of $\alpha=0.05$.
+
+__f) Use the function `t.test` in R to repeat the calculations you made in parts (b) and (e).__
+
+```{r, warning=FALSE, cache=TRUE}
+t.test(oxygen, mu = 5)               # question b)
+t.test(oxygen, mu = 5, alternative="less")  # queston e))
+
+```
+For b) There is no statistically significant difference between the observed mean dissolved oxygen level (4.95 ppm) and the hypothesized level of 5 ppm. The data do not provide evidence that the mean oxygen level differs from 5 ppm.
+
+For e) The data do not support the claim that the mean dissolved oxygen level is below the survival threshold of 5 ppm. Hence, the oxygen level is consistent within 5 ppm.
+

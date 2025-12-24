@@ -1,0 +1,171 @@
+---
+title: "Assignment 7"
+author: "Jose Ben"
+date: "2025-10-29"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE, cache=TRUE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(boot)
+library(pander)
+```
+
+## Question 1 
+
+In the 2011 article “Methane contamination of drinking water accompanying gas-well drilling and hydraulic fracturing” in the Proceedings of the National Academy of Sciences, $n_{1}=21$ sites in proximity to a fracking well had a mean methane level of $\bar{x}_{1}=19.2$ mg $CH_{4} L^{-1}$ with a sample standard deviation $s_{1}=30.3$. The $n_{2}=13$ sites in the same region with no fracking wells within 1 kilometer had mean methane levels of $\bar{x}_{2}=1.1$ mg $CH_{4} L^{-1}$ and standard deviation $s_{2}=6.3$. Perform a one-sided, two-sample t-test with unpooled variance and an $\alpha=0.05$ level to investigate if the presence of fracking wells increases the methane level in drinking-water wells in this region. Notice that because I don't give you the data, you can only analyze the data using the asymptotic method and plugging in the give quantities into the formulas presented.
+
+**Solutions:**
+
+
+__a) State an appropriate null and alternative hypothesis.__
+
+  
+  $H_0: \mu_1 = \mu_2$
+  
+  $H_A: \mu_1 > \mu_2$
+  
+__b) Calculate an appropriate test statistic (making sure to denote the appropriate degrees of freedom, if necessary). __
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_7/Q1_(b).jpeg")
+```
+  
+__C)Calculate an appropriate p-value.__
+  
+  
+```{r, warning=FALSE, cache=TRUE}
+1-pt(2.646,22.71)
+
+```
+__d) At an significance level of $\alpha=0.05$, do you reject or fail to reject the null hypothesis?__
+
+ At an significance level of $\alpha=0.05$, we find that the p-value $0.007263922$ is less than $\alpha=0.05$. hence we reject $H_0$
+  
+__e) Restate your conclusion in terms of the problem.__
+
+There is significant evidence that drinking-water methane concentrations are higher at sites located near fracking wells than at sites at least 1 km away with a significance level of $\alpha=0.05$ .
+
+
+## Question 2 
+
+All persons running for public office must report the amount of money raised and spent during their campaign. Political scientists contend that it is more difficult for female candidates to raise money. Suppose that we randomly sample $30$ male and $30$ female candidates for state legislature and observe the male candidates raised, on average, $\bar{y}=\$350,000$ with a standard deviation of $s_{y}=\$61,900$ and the females raised on average $\bar{x}=\$245,000$ with a standard deviation of $s_{x}=\$52,100$. Perform a one-sided, two-sample t-test with pooled variance to test if female candidates generally raise less in their campaigns that male candidates. 
+
+**Solutions:**  
+
+__a) State an appropriate null and alternative hypothesis. (Be sure to use correct notation!)__
+
+
+  $H_0: \mu_2 = \mu_1$ (females raise equal to males)
+  
+  $H_A: \mu_2 < \mu_1$ (females raises less than males)
+
+__b)Calculate an appropriate test statistic (making sure to denote the appropriate degrees of freedom, if necessary).__
+
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_7/Q2_(b).jpeg")
+```
+
+__c)Calculate an appropriate p-value.__
+
+```{r, warning=FALSE, cache=TRUE}
+pt(-7.10,58)
+
+```
+__d)At an significance level of $\alpha=0.05$, do you reject or fail to reject the null hypothesis?__
+
+ At an significance level of $\alpha=0.05$, we find that the p-value is very close to zer0, which is less than $\alpha=0.05$. hence we reject $H_0$
+
+
+
+__e)Restate your conclusion in terms of the problem.__
+
+There is very strong evidence that female candidates raise less money, on average, than male candidates in this sample with a significance level of $\alpha=0.05$
+
+
+
+## Question 3 
+
+In the Lock5Data package, the dataset `Smiles` gives data “...from a study examining the effect of a smile on the leniency of disciplinary action for wrongdoers. Participants in the experiment took on the role of members of a college disciplinary panel judging students accused of cheating. For each suspect, along with a description of the offense, a picture was provided with either a smile or neutral facial expression. Note, that for each individual only one picture was submitted. A leniency score was calculated based on the disciplinary decisions made by the participants.”
+
+**Solutions:**  
+
+__a)Graph the leniency score for the smiling and non-smiling groups. Comment on if you can visually detect any difference in leniency score.__
+
+
+
+```{r, warning=FALSE, cache=TRUE}
+data( Smiles, package='Lock5Data' )
+
+smile_data <- Smiles
+
+ggplot(smile_data, aes(x = Group, y = Leniency, fill = Group)) +
+  geom_boxplot() +
+  labs(title = "Leniency Scores by Facial Expression",
+       x = "Facial Expression",
+       y = "Leniency Score") +
+  theme_minimal()
+
+```
+
+In the box plot we see that the median of the smile group is higher than neutral smile group, so we see likely more leniency for people who simle. 
+
+
+__b)Calculate the mean and standard deviation of the leniencies for each group. Does it seem reasonable that the standard deviation of each group is the same?__
+
+
+```{r, warning=FALSE, cache=TRUE}
+stat <- smile_data %>% group_by(Group) %>% summarise(mean = mean(Leniency), sd = sd(Leniency))
+
+stat
+```
+
+
+The means differ slightly (smiling > neutral) whuiel the standard deviations are quite close, which means it could be interpreted as equal variance or pooled variance.
+
+__c)c) Do a two-sided two-sample t-test using pooled variance using the asymptotic method. Report the test statistic, p-value, and a $95\%$ CI.__
+
+  The hypothesesi is :
+  
+  $H_0: \mu_1 = \mu_2$
+  
+  $H_A: \mu_1 \not= \mu_2$
+
+```{r, warning=FALSE, cache=TRUE}
+ t.test(Leniency ~ Group, data = smile_data,
+                   var.equal = TRUE, alternative = "two.sided")
+
+```
+By running the t-test we see that test statistic $= -2.0415$ and the $p-value = 0.0452$ and the CI lies between $(-1.57074128,-0.01749402)$
+
+We see that the p-value is less than $alpha=0.05$ Hence we reject the $H_0$, 
+
+that means there is a significant difference in leniency 'means' between smiling and neutral suspects.
+
+
+__d) Do a two-side two-sample t-test using re-sampling methods. Report the p-value and a $95\%$ CI.__
+
+
+__e) What do you conclude at an $\alpha=0.05$ level? Do you feel we should have used a more stringent $\alpha$ level?__
+
+At $alpha=0.05$ we reject the $H_0$, 
+
+that means there is a significant difference in leniency 'means' between smiling and neutral suspects, ie.smiling influences disciplinary panel members to judge more leniently.
+
+Since the p-value is just below 0.05 and close a stricter $\alpha$ would fail to reject the $H_0$. that means the current hyothesis we have could be wrong. so its not a stronf proof 
+
+
+
+

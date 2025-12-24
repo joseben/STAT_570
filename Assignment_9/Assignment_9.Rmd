@@ -1,0 +1,35 @@
+---
+title: "Assignment 9"
+author: "Jose Ben"
+date: "2025-13-05"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE, cache=TRUE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(boot)
+library(tidyr)
+```
+
+## Question 4 
+
+We are interested in testing if the variance is equal among two populations that are known to be normal. A sample of size $n_{1}=15$ from the first population resulted in a sample mean and standard deviation of $\bar{x}_{1}=52$ and $s_{1}=7$ while the sample of size $n_{2}=20$ from the second population had a sample mean and standard deviation of $\bar{x}_{2}=42$ and $s_{2}=4$. Perform an F-test with $\alpha=0.05$ to test if the variances are different. _Because the data is not given, all calculations must be done by-hand, except the usual probability look up._
+
+**Solutions:**
+
+
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_9/Q4.jpeg")
+```

@@ -1,0 +1,257 @@
+---
+title: "Assignment 1"
+author: "Jose Ben"
+date: "2025-09-01"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Question 2
+
+Consumer Reports in its June 1998 issue reports on the typical daily room rate at six luxury and nine budget hotels. The room rates are given in the following table.
+
+```         
+|  Hotel Type   |   Nightly Rate                                       |
+|:-------------:|:-----------------------------------------------------|
+| Luxury | 175, 180, 120, 150, 120, 125                                |
+| Budget | 50, 50, 49, 45, 36, 45, 50, 50, 40                          |
+
+a)  By hand, compute the means and standard deviations of the room rates for 
+    each class of hotel.
+b)  Give a practical reason why luxury hotels might have higher variability 
+    than the budget hotels. (Don't just say the standard deviation is higher 
+    because there is more spread in the data, but rather think about the 
+    Hotel Industry and why you might see greater price variability for 
+    upscale goods compared to budget items.)
+    
+```
+
+**Solution:** a)
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Pictures/q2-stat570.jpeg")
+```
+
+b)  Luxury Hotels usually have bigger rooms, more complimentary accessories and better service
+
+## Question 4
+
+Use R to confirm your calculations in problem 2 (the hotel data). Show the code you used and the subsequent output. The data can be loaded into a data frame using the following commands Show the code you used and the subsequent output:
+
+```{r}
+Hotels <- data.frame(
+      Price = c(175, 180, 120, 150, 120, 125, 50, 50, 49, 45, 36, 45, 50, 50, 40),
+      Type  = c( rep('Luxury',6),  rep('Budget', 9) ) )
+       
+head( Hotels )
+```
+
+**Solution:**
+
+```{r, message=FALSE}
+library(dplyr)
+
+data <- Hotels %>%
+  group_by(Type) %>%
+  summarise(Mean_Price = mean(Price), Std_Dev_Price = sd(Price))
+
+print(data)
+```
+
+## Question 5
+
+For the hotel data (problem 2 and 4), create side-by-side box-and-whisker plots to compare the prices.
+
+**Solution:**
+
+```{r, message=FALSE}
+library(ggplot2)
+
+ggplot(Hotels, aes(x=Price, y=Type)) + 
+  geom_boxplot()
+```
+
+
+## Question 8
+
+Twenty-five employees of a corporation have a mean salary of $62,000 and the 
+    sample standard deviation of those salaries is $15,000. If each employee 
+    receives a bonus of $1,000, does the standard deviation of the salaries 
+    change? Explain your reasoning.
+    
+**Soltion:**
+
+No, the Standard Deviation doesn't change as Standard Deviation is measure of how the data is spread out (or distributed) from each other. When every employee receives the same bonus, then the *mean* increases but the distribution remains the same.
+
+## Question 9
+
+The chemicals in clay used to make pottery can differ depending on the 
+    geographical region where the clay originated. Sometimes, archaeologists 
+    use a chemical analysis of clay to help identify where a piece of pottery 
+    originated. Such an analysis measures the amount of a chemical in the clay 
+    as a percent of the total weight of the piece of pottery. The box plots below 
+    summarize analyses done for three chemicals—X, Y, and Z—on pieces of pottery 
+    that originated at one of three sites: I, II, or III.
+    
+```{r, echo=FALSE}
+    library(ggplot2)
+    ni <- 100
+    data <- rbind(
+      data.frame( Site='I',   Chemical='X', Y=runif(ni,  6,  8) ),
+      data.frame( Site='I',   Chemical='Y', Y=runif(ni, 11, 15) ),
+      data.frame( Site='I',   Chemical='Z', Y=runif(ni,  4, 10) ),
+      data.frame( Site='II',  Chemical='X', Y=runif(ni,  5,  7) ),
+      data.frame( Site='II',  Chemical='Y', Y=runif(ni, 1.8, 4) ),
+      data.frame( Site='II',  Chemical='Z', Y=runif(ni,  6,  8) ),
+      data.frame( Site='III', Chemical='X', Y=runif(ni,  5, 7.5) ),
+      data.frame( Site='III', Chemical='Y', Y=runif(ni,  6,  8) ),
+      data.frame( Site='III', Chemical='Z', Y=runif(ni,  3,  11) )
+    )
+    ggplot(data, aes(x=Chemical, y=Y)) +
+      geom_boxplot() +
+      facet_grid(.~Site, labeller=label_both) +
+      ylab('Percent of Total Weight') +
+      scale_y_continuous(breaks=seq(0,16,by=2))
+```
+    a)  For chemical Z, describe how the percents found in the pieces of pottery 
+        are similar and how they differ among the three sites.
+        
+    b)  Consider a piece of pottery known to have originated at one of the three 
+        sites, but the actual site is not known.
+        
+        i)  Suppose an analysis of the clay reveals that the sum of the percents 
+            of the three chemicals X, Y, and Z is $20.5\%$. Based on the box plots, 
+            which site—I, II, or III—is the most likely site where the piece of 
+            pottery originated? Justify your choice.
+            
+        ii) Suppose only one chemical could be analyzed in the piece of pottery. 
+            Which chemical—X, Y, or Z— would be the most useful in identifying 
+            the site where the piece of pottery originated? Justify your choice.
+            
+            
+**Solutions:**
+
+a) The *median* of chemical Z is almost in close range across the 3 sites. None of the other sites have high concentration of Z compared to X&Y.
+
+      If we take a closer look at the IQR of z in site 1, it ranges from 5 - 8 with a median of 6. Site 2 has smaller IQR which ranges from 6.5 - 7.5 with median of 7. Finally site 3, the IQR is again wide starting about 4.5 - 8.5 with median about 6.5. This also means Site 2 has lowest percent of Z chemical
+
+b) 1) We can add the medians to see which comes closer to given sum of 20.5
+
+        Site1: 7 + 13 + 6  = 26
+        
+        Site2; 6 + 3 + 7   = 16
+        
+        Site3: 6 + 7 + 6   = 19 ~ 20.5%
+        
+        So we see that Site 3 comes the closest . So the pottery is likely from site 3. 
+
+  2) The medians of Chemical Y is very spread, its far from each other across the sites. So just determine the percent of Chemical Y will give us an idea of which site the pottery is from. 
+
+
+## Question 10
+
+  The efficacy of a new heart medication is being tested by evaluating its 
+     effect on a wide range of individuals.  For each individual in the study 
+     the following characteristics are recorded prior to being given the 
+     medication: Gender, Ethnicity, Age (years), Height (m), Weight (kg), 
+     Blood Pressure (mmHg), Heart Rate (bpm).  Determine the type of variable for 
+     each characteristic, briefly justify each answer.
+     
+**Solutions**:
+
+  Gender: Categorical Variable - Since it could male, female etc..
+  
+  Ethnicity: Categorical Variable - Since it could be regions or countries
+  
+  Age (years): Discreet Numerical - Since its counted in increments of 1 year
+  
+  Height (m): Continuous Numerical - Since its counted in numbers and incremented in meters (1.2m or 2.6m)
+  
+  Weight (kg): Continuous Numerical - Since its measured on a continuous scale
+  
+  Blood Pressure(mmHg): Continuous Numerical - Since its measured on a continuous scale
+  
+  Heart Rate (bpm): Discreet Numerical - its not continuous as its beats per minute, its specif and there is no half beats
+
+## Question 12
+
+ Use the code below to generate 100 samples from a normal 
+    distribution.  The normal distribution has a mean of 10 and a variance of 2. 
+    Be sure to include the _set.seed_ function so all answers are the same.
+```{r Normal Distribution, echo=TRUE}
+    set.seed(10)
+    rand.sample<-rnorm(100, 10, 2)
+```
+    a)  Use R to calculate the mean, median, variance, and IQR of _rand.sample_. 
+        Assign each value to variables with the names _step1.mean_, _step1.median_, 
+        _step1.var_, _step1.IQR_ and have them output to the file.  
+    b)  Do the mean and median calculated match the expected value of 10?  Discuss 
+        why there may be discrepancies between the population mean and the sample mean.
+    c)  Next use the following code to augment _rand.sample_. This effectively adds 
+        two outliers to _rand.sample_.
+        ```{r Augment, echo=TRUE}
+        rand.sample.2<-c(rand.sample, 250, 250)
+        ```
+    d)  Use R to calculate the mean, median, variance, and IQR of _rand.sample.2_ 
+        and save them as variables named _step2.mean_, _step2.median_, _step2.var_, 
+        _step2.IQR_.  Be sure to display all resulting summary statistics in the 
+        final RMD output.
+    e)  Discuss the differences in the statistics computed for _rand.sample_ and 
+        _rand.sample.2_.  Which statistics seem more resilient to the outliers?
+
+
+**Solutions:**
+a)
+
+```{r , echo=TRUE}
+    step1.mean <- mean(rand.sample)
+    step1.median <- median(rand.sample)
+    step1.var <- var(rand.sample)
+    step1.IQR <- IQR(rand.sample)
+    
+    step1.mean
+    step1.median
+    step1.var
+    step1.IQR
+
+    
+```
+
+b) Niether mean or median matches 10, since its a random population and given sample mean is only an esitimate. So it will be close but not exactly the same.
+
+c)  
+
+```{r , echo=TRUE}
+rand.sample.2<-c(rand.sample, 250, 250)
+
+
+```
+
+d)
+ 
+```{r , echo=TRUE}
+    step2.mean <- mean(rand.sample.2)
+    step2.median <- median(rand.sample.2)
+    step2.var <- var(rand.sample.2)
+    step2.IQR <- IQR(rand.sample.2)
+    
+    step2.mean
+    step2.median
+    step2.var
+    step2.IQR
+
+    
+```
+
+
+e)  Adding 2 outliers  made a noticeably big change in the Mean and Variance. The mean went from 9.7 to 14.43 and the variance from 3.54 to 1124.24. While the median and IQR remained almost similar. This is because mean and variance are not robust statistics while Median and IQR are robust.
+
+
+
+
+
+
+

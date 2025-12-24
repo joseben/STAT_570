@@ -1,0 +1,355 @@
+---
+title: "Assignment 2"
+author: "Jose Ben"
+date: "2025-09-17"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+```
+
+
+## Question 1
+    The population distribution of blood donors in the United States based on 
+    race/ethnicity and blood type as reported by the American Red Cross is given here:
+    
+  |  $\,$      |   O    |    A    |   B    |   AB   |  Total |
+  |:----------:|:-------:|:------:|:------:|:------:|:------:|
+  | White  |  36%   |  32.2%  |  8.8%  |  3.2%  |  $\,$  |
+  | Black  |   7%   |   2.9%  |  2.5%  |  0.5%  |  $\,$  |
+  | Asian  |  1.7%  |   1.2%  |   1%   |  0.3%  |  $\,$  |
+  | Other  |  1.5%  |  0.8%   |  0.3%  |  0.1%  |  $\,$  |
+  | Total  |  $\,$  |  $\,$   |  $\,$  |  $\,$  |  100%  |
+  
+  Notice that the numbers given in the table sum to 100%, so the data presented 
+  are the probability of a particular ethnicity and blood type.
+  
+
+**Solutions:** 
+
+   __a)  Fill in the column and row totals.__ 
+   
+        Solution:
+    
+        |  $\,$      |   O    |    A    |   B    |   AB   |  Total |
+        |:----------:|:-------:|:------:|:------:|:------:|:------:|
+        | White  |  36%   |  32.2%  |  8.8%  |  3.2%  |  80.2%  |
+        | Black  |   7%   |   2.9%  |  2.5%  |  0.5%  |  12.9%  |
+        | Asian  |  1.7%  |   1.2%  |   1%   |  0.3%  |  4.2%   |
+        | Other  |  1.5%  |  0.8%   |  0.3%  |  0.1%  |  2.7%   |
+        | Total  |  46.2% |  37.1%  |  12.6% |  4.1%  |  100%   |
+
+
+
+   __b) What is the probability that a randomly selected donor will be Asian and have Type O blood? That is to say, given a donor is randomly selected from the list of all donors, what is the probability that the selected donor will Asian with Type O?__
+   
+        Solution: 1.7%
+
+      
+  __c)  What is the probability that a randomly selected donor is white? That is to say, given a donor is randomly selected from the list of all donors, what is the probability that the selected donor is white?__
+        
+        Solution: 80.2% 
+
+        
+        
+        
+        
+  __d)  What is the probability that a randomly selected donor has Type A blood? That is to say, given a donor is selected from the list of all donors, what is the probability that the selected donor has Type A blood?__
+        
+        Solution: 37.1%
+
+        
+        
+        
+  __e)  What is the probability that a white donor will have Type A blood? That is to say, given a donor is randomly selected from the list of all the white donors, what is the probability that the selected donor has Type A blood? (Notice we already know the donor is white because we restricted ourselves to that subset!)__
+        
+        Solution:
+        
+```{r, echo=FALSE}
+knitr::include_graphics("C:\\Users\\jb4826\\Pictures\\Q2-e.jpg")
+```
+
+        0.40149  in percentages it would be 40.15%
+        
+  __f)  Is blood type and ethnicity independent? Justify your response mathematically using your responses from the previous answers.__
+        
+        Solution: No they are not, since P(A)=37.1% and P(A/White)=40.15%, 
+        They would have to be equal in order to be Independent. 
+
+        
+        
+## Question 2
+      
+  For each scenario, state whether the event should be modeled via a binomial or Poisson distribution.
+      
+
+**Solutions:** 
+
+   __a)  Number of M&Ms I eat per hour while grading homework__ 
+   
+        Solution:   Poisson distribution: Independent events over continuous time
+        (Why do statisticians love eating M&Ms while grading? Because they're naturally
+        drawn to colorful distributions!)
+        
+  __b)  The number of mornings in the coming 7 days that I change my son's first diaper of the day.__
+  
+        Solution:   Binomial distribution: Independent trials (each morning), 
+        constant probability (your wife's glare intensity), and exactly two 
+        outcomes (hero or villain)!
+        
+  __c)  The number of Manzanita bushes per 100 meters of trail.__ 
+        
+        Solution:  Poisson distribution:   Independent events over continuous space 
+        (Cant think of a good one)    
+        
+        
+## Question 3
+
+  During a road bike race, there is always a chance a crash will occur. Suppose the probability that at least one crash will occur in any race I'm in is 
+    $\pi=0.2$ and that races are independent.
+    
+    
+**Solutions:**         
+        
+
+  __a) What is the probability that the next two races I'm in will both have crashes?__
+  
+      Solution: P(A and B) = P(A) * P(B)
+                0.2*0.2= 0.04 or 4%
+  
+  (OR)
+  
+  $\pi=0.2$, n=2 and Y=2
+  
+  $$P(Y = y) = {n \choose y} \pi^{y} (1-\pi)^{\,n-y}  = \frac{n!}{y!\,(n-y)!}\,\pi^y (1-\pi)^{\,n-y}$$
+            $$\frac{2!}{2!\left(2-2\right)!}0.2^2 (1-0.2)^{2-2}$$
+    = 0.04 or 4%
+            
+  
+  __b) What is the probability that neither of my next two races will have a crash?__
+  
+      Solution: P(A and B)^ = P(A^ and B^)
+                = 0.8*0.8  = 0.64 or 64%
+            
+  (OR)
+                  
+  $\pi=0.2$, n=2 and Y=0
+  
+  $P(Y = 0)=\frac{2!}{0!\,(2-0)!}\,0.2^0 (1-0.2)^{\,2-0}$
+  
+  = 0.64 or 64%
+  
+  
+  
+  __c) What is the probability that at least one of the next two races have a crash?__
+
+    Solution: P(A or B)= 1 - P(A and B)^
+              = 1-0.64 = 0.34 or 34%
+  
+  (OR)
+  
+  $\pi = 0.2, n = 2, Y = 1$  
+  $P(Y \ge 1) = 1 - P(Y = 0)$
+  = 0.34 or 34%
+
+
+## Question 4
+
+  My cats suffer from gastric distress due to eating house plants and the
+        number of vomits per week that I have to clean up follows a Poisson distribution 
+        with rate $\lambda=1.2$ pukes per week. 
+
+**Solutions:**           
+        
+  __a) What is the probability that I don't have to clean up any vomits this coming week?__
+
+      Solution: 
+```{r, echo=FALSE}
+knitr::include_graphics("C:\\Users\\jb4826\\Pictures\\Q4-a.jpeg")
+```
+
+    P(Y=0)= 0.3010
+  __b) What is the probability that I must clean up 1 or more vomits?__
+  
+        Solution: P(Y>=1)=  1- P(Y<1)
+                         =  1- P(Y=0)
+                         =  1- 0.3010
+                         =  0.699
+  
+  __c) If I wanted to measure this process with a rate per day, what rate should I use?__     
+        
+        Solution: lambda(day)= lambda(weekly)/7 days
+                             = 1.2/7
+                             = 0.1714 vomits per day
+
+
+## Question 5
+    
+  Suppose that the number of runners I see on a morning walk on the trails near 
+  my house has the following distribution (Notice I've never seen four or more 
+  runners on a morning walk):
+  
+  |       y         |    0    |   1    |    2   |   3   |   4+   |
+  |----------------:|:-------:|:------:|:------:|:-----:|:------:|
+  | **Probabilty**  |   0.45  |  0.25  |  0.20  |       |   0.0  |
+  
+    
+
+**Solutions:**           
+        
+  __a) What is the probability that I see 3 runners on a morning walk?__
+
+  Solution: P(Y=3)=0.3
+        
+
+  __b) What is the expected number of runners that I will encounter?__
+
+  Solution: E[Y] = $\sum y * P(y)$ = 0.95
+        
+        
+        
+  __c) What is the variance of the number of runners that I will encounter?__
+
+  Solution: $Var(Y) = E[Y^2] - (E[Y])^2$
+                    = 1.95-0.9025
+                    = 1.047
+                    
+                    
+
+
+## Question 6
+
+   If $Z\sim N\left(\mu=0,\sigma^{2}=1\right)$, find the following probabilities: 
+    
+    
+
+**Solutions:**           
+        
+  __a) $P(Z<1.58)=$__
+
+  Solution: 
+  ```{r}
+  pnorm(1.58) 
+  
+  ```
+  
+  
+  __b) $P(Z=1.58)=$__
+
+  Solution: 0 Since probability at a point is zero for continuous 
+
+
+
+  __c) $P(Z>-.27)=$__
+
+  Solution: 
+  ```{r}
+  pnorm(-0.27) 
+  
+  ```
+
+  __d) $P(-1.97<Z<2.46)=$__
+
+  Solution: 
+
+  ```{r}
+  pnorm(2.46) - pnorm(-1.97) 
+  
+  ```
+
+
+## Question 7
+    
+  Using the Standard Normal Table or the table functions in R, find $z$ that 
+  makes the following statements true. 
+    
+    
+
+**Solutions:**           
+        
+  __a) $P(Z<z)=.75$__
+
+
+```{r}
+qnorm(0.75) 
+
+```
+
+
+  __b) $P(Z>z)=.4$__
+
+
+```{r}
+qnorm(1-0.4) 
+
+
+```
+
+
+
+## Question 9
+  Sea lion weight is well approximated by a normal distribution with a mean of
+    300 kg and standard deviation of 15 kg.  
+    
+
+**Solutions:**           
+        
+  __a)Use R to find the probability of randomly sampling a sea lion with a weight greater than 320 kg.Round your answer to 3 decimals.__
+
+  Solution: 
+  
+```{R}
+  prob <- 1- pnorm(320, 300, 15)
+  prob_round <- round(prob, digits = 3)
+  prob_round
+```
+    We use pnorm since this is a normal distribution.And take 1-pnorm() since they are asking for greater than 320
+
+
+  __b)  Now suppose we independently sample 10 sea lions and we are interested in how many of the 10 have a weight larger than 320 kg. What distribution would we use to model this and what are the parameters of that distribution?__
+
+  Solution: This now becomes a binomial distribution, with n=10 and p=0.091(what we got earlier). 
+  
+
+  __c)  Calculate by hand the probability of observing only 1 sea lion with a weight greater than 320 kg.__
+
+  Solution: 
+  
+```{r, echo=FALSE}
+knitr::include_graphics("C:\\Users\\jb4826\\Pictures\\Q9-c.jpeg")
+```
+  So the probability of seeing only 1 is 0.386 or 38.6%
+
+  
+  
+  __d)  Use R to calculate the probability of all possible outcomes and produce a graph the PMF of this distribution.__
+
+  Solution: 
+  
+```{R}
+
+    k <- 0:10
+    pmf <- dbinom(k, size = 10, prob = prob_round)
+    dist <- data.frame(k=k, P=pmf)
+    barplot(pmf, names.arg = k, xlab = "k", ylab = "P(X=K)", 
+            main = sprintf("Binomial PMF: n=10, p=%.3f", prob_round))
+    
+    ggplot(dist, aes(x=k)) +
+    geom_point(aes(y=pmf)) +
+    geom_linerange(aes(ymax=pmf, ymin=0)) +
+    ggtitle('Binomial distribution: n=10, p=0.091') +
+    xlab('K') +
+    theme_bw()
+```
+
+
+
+

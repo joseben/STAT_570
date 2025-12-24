@@ -1,0 +1,301 @@
+---
+title: "Assignment 4"
+author: "Jose Ben"
+date: "2025-09-29"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE, cache=TRUE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(boot)
+```
+
+## Question 2  (Chapter 4)
+
+   Suppose that the number of minutes that I spend waiting for my order at Big Foot BBQ can be well approximated by a Normal distribution with mean $\mu=10$ minutes and standard deviation $\sigma=1.5$ minutes.
+
+**Solutions:**
+
+  _a) Tonight I am planning on going to Big Foot BBQ. What is the probability I have to wait less than 9 minutes?_
+
+$$P\left({X}<9\right)=> Z= \frac{9-10}{1.5} = - 0.6667$$
+
+```{r, warning=FALSE, }
+
+p2_a <- pnorm(9, mean = 10, sd = 1.5)
+p2_a
+```
+So the probability it takes less than 9mins will be around 25.25%
+
+__b) Over the next month, I'll visit Big Foot BBQ 5 times. What is the probability that the mean waiting time of those 5 visits is less than 9 minutes? (This assumes independence of visits but because I don't hit the same restaurant the same night each week, this assumption is probably OK.)__
+
+The Standard Error is found by; 
+
+$$ = \frac{1.5}{\sqrt{5}}=0.6708$$
+
+So Z becomes 
+
+$$P\left(\bar{X}<9\right)=> Z= \frac{9-10}{0..6708} = -1.4907$$
+
+```{r, warning=FALSE, }
+
+sigma_mean <- 1.5 / sqrt(5)
+p2_b <- pnorm(9, mean = 10, sd = sigma_mean)
+p2_b
+```
+So the probability of the mean waiting time of 9mins will be around 0.06801856
+
+
+
+## Question 3  (Chapter 4)
+  
+  A bottling company uses a machine to fill bottles with a tasty beverage. The bottles are advertised to contain 300 milliliters (ml), but in reality the amount varies according to a normal distribution with mean $\mu=298$ ml and standard deviation $\sigma=3$ ml. (For this problem, we'll assume $\sigma$ is known and carry out the calculations accordingly).
+
+**Solutions:**
+
+  __a) What is the probability that a randomly chosen bottle contains less than 296 ml?__
+  
+  
+$$P\left({X}<296\right)=> Z= \frac{296-298}{3} = - 0.6667$$
+
+```{r, warning=FALSE, }
+
+p3_a <- pnorm(296, mean = 298, sd = 3)
+p3_a
+```
+So about 25.25% of individual bottles will contain less than 296 ml
+
+  __b) Given a simple random sample of size $n=6$ bottles, what is the probability that the sample mean is less than $296$ ml?__
+  
+  The Standard Error is found by; 
+
+$$ = \frac{3}{\sqrt{6}}=1.22474$$
+
+So Z becomes 
+
+$$P\left(\bar{X}<296\right)=> Z= \frac{296-298}{1.22474} = -1.63299$$
+
+```{r, warning=FALSE, }
+
+sigma_mean <- 3 / sqrt(6)
+p3_b <- pnorm(296, mean = 298, sd = sigma_mean)
+p3_b
+```
+The probability of the mean of bottles is under 296 ml is about 5.12%
+
+
+__c) What is the probability that a single bottle is filled within $1$ ml of the true mean $\mu=298$ ml?__
+ 
+ The Standard Error is found by; 
+
+$$ = \frac{1}{\sqrt{6}}=1.22474$$
+
+
+It says plus or minus 1ml so Z becomes 
+
+$$P\left(297<\bar{X}<299\right)=> Z^{Low} = \frac{297-298}{3} = -0.3333$$
+So$$ Z^{Up} = 0.3333$$
+
+
+```{r, warning=FALSE, }
+
+p3_c <- pnorm(299 + 1, mean = 298, sd = 3) - pnorm(297, mean = 298, sd = 3)
+p3_c
+```
+  __d) What is the probability that the mean of $10$ randomly selected bottles is within $1$ ml of the mean? What about the mean of a sample of $n=100$ bottles?__
+
+for n=10:
+$$\sigma \bar{X}= \frac{3}{\sqrt{10}} = 0.9486  \\
+z=\pm \frac{1}{0.9486}= \pm1.05409 $$
+
+```{r, warning=FALSE, }
+sigma_mean3 <- 3 / sqrt(10)
+p3_d <- pnorm(299, mean = 298, sd = sigma_mean3) - pnorm(297, mean = 298, sd = sigma_mean3)
+p3_d
+```
+
+
+
+for n=100:
+$$\sigma \bar{X}= \frac{3}{\sqrt{100}} = 0.3  \\
+z=\pm \frac{1}{0.3}= \pm3.33333 $$
+
+```{r, warning=FALSE, }
+sigma_mean2 <- 3 / sqrt(100)
+p3_d <- pnorm(299, mean = 298, sd = sigma_mean2) - pnorm(297, mean = 298, sd = sigma_mean2)
+p3_d
+```
+For n=10 there's about a 70.8% chance the sample mean lies within $\pm$ 1 ml.
+
+For n=100 there's about a 99.9% chance that the mean is very close to 298.
+
+
+
+
+  __e) If a sample of size $n=50$ has a sample mean of $\bar{x}=298$, should this be evidence that the filling machine is out of calibration? i.e., assuming the machine has a mean fill amount of $\mu=300$ and $\sigma=3$, what is $P\left(\bar{X}\le298\right)$?__
+  
+  $$\sigma \bar{X}= \frac{3}{\sqrt{50}} = 0.4242  \\
+z= \frac{298-300}{0.4242}= -4.714 $$
+
+```{r, warning=FALSE, }
+sigma_mean4 <- 3 / sqrt(50)
+p3_e <- pnorm(298, mean = 300, sd = sigma_mean4)
+p3_e
+```
+  Hence the probability of observing that is very small and close to zero so, the machine is out of calibration
+  
+  
+## Question 1  (Chapter 5)
+  
+  An experiment is conducted to examine the susceptibility of root stocks of a 
+    variety of lemon trees to a specific larva. Forty of the plants are subjected to 
+    the larvae and examined after a fixed period of time. The response of interest is 
+    the logarithm of the number of larvae per gram of of root stock. For these 40 plants, 
+    the sample mean is $\bar{x}=11.2$ and the sample standard deviation is $s=1.3$. 
+    Use these data to construct a $90\%$ confidence interval for $\mu$, the mean 
+    susceptibility of lemon tree root stocks from which the sample was taken. 
+
+**Solutions:**
+
+n=40
+
+mean=11.2
+
+s=1.3
+
+CI=90%
+
+Since $\sigma$ is unknown its a t distribution
+
+
+$$ \alpha = 1-0.90 => 0.1 \\
+DoF= n-1=>40-1=>39$$
+
+to find t(39,0.05)
+
+```{r, warning=FALSE, }
+t <- qt(0.05,39)
+t
+```
+
+Calclulatng CI
+
+```{r, warning=FALSE, }
+ME<- t*(1.3/ sqrt(50))
+
+CI_low <- 11.2 - ME
+CI_upr <- 11.2 + ME
+CI_low
+CI_upr
+```
+We are 90% confident that the true population mean lies between 10.89024 and 11.50976.
+
+
+
+## Question 2  (Chapter 5)
+  
+  
+  A social worker is interested in estimating the average length of time spent  outside of prison for first offenders who later commit a second crime and are sent to prison again. A random sample of $n=100$ prison records in the count courthouse indicates that the average length of prison-free life between first and second offenses is $4.2$ years, with a standard deviation of $1.1$ years. Use this information to construct a $95\%$ confidence interval for $\mu$, the average time between first and second offenses for all prisoners on record in the county courthouse. 
+  
+  
+**Solutions:**
+
+n=100,
+
+mean=4.2,
+
+s=1.1,
+
+CI=95%
+
+Since $\sigma$ is unknown its a t distribution
+
+
+$$ \alpha = 1-0.95 => 0.05 \\
+DoF= n-1=>100-1=>99$$
+
+to find t(99,0.025)
+
+```{r, warning=FALSE, }
+t <- qt(0.025,99)
+t
+```
+
+Calclulatng CI
+
+```{r, warning=FALSE, }
+ME<- t*(1.1/ sqrt(100))
+
+CI_low <- 4.2 - ME
+CI_upr <- 4.2 + ME
+CI_low
+CI_upr
+```
+
+We are 95% confident that population mean lies between 3.981736 and 4.418264 years.
+
+
+## Question 5x  (Chapter 5)
+  
+Given a 90% confidence interval of (225, 375) for the population parameter $\mu$ from a sample size of n = 25
+
+**Solutions:**
+
+__a)Determine the sample mean and margin of error.__
+
+From the CI given Lower bound = 225 and upper bound = 375. So mean can be found by $$\bar{x}=\frac{375+225}{2} => 300$$ 
+We know that $Upperbound= \bar{x}+ME$ so 
+
+$$ME= 375-300 => 75$$
+
+
+__b)Assume that $\sigma$ is known. Determine $\sigma$__
+
+$$ME= z^*\frac{\sigma}{\sqrt{n}} $$
+ME = 75,
+
+ n=25,
+ 
+ $\alpha$ = 1-0.90 => 0.10
+
+```{r, warning=FALSE, }
+z_star <- qnorm(1 - 0.10/2)  
+
+sigma <- 75 * sqrt(25) / z_star
+sigma 
+```
+The samples have a standrad deviation of about 227.98 and the samle mean is 300 and Margin of error is 75.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

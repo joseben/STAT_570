@@ -1,0 +1,185 @@
+---
+title: "Assignment 6"
+author: "Jose Ben"
+date: "2025-10-22"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE, cache=TRUE}
+### common packages to use, need knitr for RMD, considering loading "tidyverse"
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(boot)
+library(pander)
+```
+
+## Question 2 
+
+We are interested in investigating how accurate radon detectors sold to
+homeowners are. We take a randomly selection of $n=12$ detectors and
+expose them to $105$ pico-curies per liter (pCi/l) of radon. The
+following values were given by the radon detectors.
+
+```{r, echo=FALSE}
+data <- c(91.9, 97.8, 111.4, 122.3, 105.4, 95.0, 103.8, 99.6, 96.6, 119.3, 104.8, 101.7 )
+
+```
+
+```         
+|      |      |       |       |       |       |    
+|:----:|:----:|:-----:|:-----:|:-----:|:-----:|
+| 91.9 | 97.8 | 111.4 | 122.3 | 105.4 |  95.0 |
+|103.8 | 99.6 | 96.6  | 119.3 | 104.8 | 101.7 |
+```
+
+Do all of the following calculations by hand (except for the
+calculations of the mean and standard deviation). 
+
+**Solutions:**
+
+
+__a) Calculate a $90\%$ confidence interval using the asymptotic method.__
+
+```{r, warning=FALSE, cache=TRUE}
+
+xbar <- mean(data)
+s <- sd(data)
+xbar
+s
+
+qt(0.05,11)
+
+```
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_6/Q2_(a).jpeg")
+```
+
+We are 90% confident that the true mean reading of the detectors lies between $(99.263,109.002)$
+
+
+__b) State an appropriate null and alternative hypothesis for a two-sided t-test. Why is a two-sided test appropriate here?__
+
+We want to test whether the detectors, on average, are accurate.
+
+$H_0:\mu=105$
+
+$H_A:\mu \not= 105$
+
+its a two tailed test
+
+__c) Calculate an appropriate test statistic.__
+
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_6/Q2_(c).jpeg")
+```
+
+
+__d) Calculate a p-value.__
+Since its a two tailed test, we have to multiply by 2
+```{r, warning=FALSE, cache=TRUE}
+
+pval<-pt(-0.3198,11)
+pval*2
+```
+A Pvalue of 0.755 which is greater than our $\alpha=0.10$ means we fail to reject the $H_0$.
+
+__e) At an $\alpha=0.10$ level, what is your conclusion. Be sure to state your conclusion in terms of the problem.__
+
+
+At the 10% significance level, we do not have sufficient evidence to conclude that the average reading of the radon detectors differs from the true exposure of 105 pCi/l.Soo the detectors appear accurate on averag.
+
+
+  __f) Use the function t.test() to redo the the hand calculations you did in parts (a), (c), (d).__
+  
+  
+```{r, warning=FALSE, cache=TRUE}
+
+t.test(data, mu = 105, conf.level = 0.90)
+
+```
+## Question 3 
+
+
+Given data such that $X_{i}\sim N\left(\mu,\sigma^{2}=5^{2}\right)$, the following graph shows the distribution of a sample mean of $n=8$ observations under the null hypothesis $H_{0}:\mu=5$. We are interested in testing the alternative $H_{a}:\mu>5$ at the $\alpha=0.05$ level and therefore the cut off point for rejecting the null hypothesis is $t_{crit}=1.895$ and $\bar{x}_{crit}=1.895*5+5=8.35$. 
+
+
+__a) Add the plot of the distribution of the sample mean if $\mu=11$ and denote which areas represent $\alpha$, $\beta$, and the power in the figure below.__
+      
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_6/Q3_(a).jpeg")
+```
+
+  
+__b)Under the same alternative value of $\mu=11$, find the probability of a Type II error. That is, calculate the value of $\beta=P\left(\bar{X}<8.35\,|\,\mu=11\right)$.__
+  
+  
+```{r, warning=FALSE, cache=TRUE}
+
+pt(-1.4142,7)
+```
+```{r, echo=FALSE}
+knitr::include_graphics("C:/Users/jb4826/Documents/STA_570/Assignment_6/Q3_(b).jpeg")
+```
+  
+  
+  If the true mean were $\mu=11$ the probability the test fails to reject $H_0$, the Type II error is only about 1.001%.
+  
+  Equivalently, the probability the test correctly rejects $H_0$ when $\mu=11$, the power is about 89.99%.
+  
+  
+## Question 4
+
+A study is to be undertaken to study the effectiveness of connective tissue massage therapy on the range of motion of the hip joint for elderly clients. Practitioners think that a reasonable standard deviation of the differences (post - pre) would be $\sigma=20$ degrees.
+  
+  __a) Suppose an increase of 5 degrees in the range would be a clinically significant result. How large of a sample would be necessary if we wanted to control the Type I error rate by $\alpha=0.1$ and the Type II error rate with $\beta=0.1$ (therefore the power is $1-\beta=0.90$)? Use the use the `power.t.test()` function available in the package `pwr` to find the necessary sample size.__ 
+  
+  
+```{r, warning=FALSE, cache=TRUE}
+
+power.t.test(delta=5, sd=20, sig.level=0.10, power=0.90, type="one.sample", alternative="one.sided")
+
+```
+  So to detect a clinically significant mean improvement of 5 degrees in hip joint range of motion, you need about 106 elderly clients.
+  
+  
+  
+__b) Suppose we were thought that only increases greater than 10 degrees were substantive. How large must our minimum sample size be in this case? Comment on how much larger a sample size must be to detect a difference half as small.__
+
+
+```{r, warning=FALSE, cache=TRUE}
+
+power.t.test(delta=10, sd=20, sig.level=0.10, power=0.90, type="one.sample", alternative="one.sided")
+
+```
+  
+  
+  If an improvement of greater than 10 dergees is considered significant, you only need about 27 to 28 clients.
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
